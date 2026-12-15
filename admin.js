@@ -430,34 +430,6 @@
   }
 
   // ---------- settings ----------
-  function lockPanel() {
-    if (!S.enc || !S.reencryptSeed) {
-      return '<div class="panel"><h2>قفل الموقع</h2>' +
-        '<div class="field"><label>كلمة سر الموقع (سيبها فاضية لو مش عايز تغيّرها)</label><input id="st-gate" dir="ltr" value="" autocomplete="new-password"></div>' +
-        '<p class="small muted">كلمة السر مش مخزّنة زي ما هي في الموقع، بيتحفظ منها بصمة بس.</p>' +
-        '</div>';
-    }
-    return '<div class="panel"><h2>قفل الموقع</h2>' +
-      '<p class="small">بيانات الموقع متشفّرة بكلمة السر، فمفيش حاجة تفتح من غيرها. عشان تغيّر كلمة السر، اكتب الجديدة هنا واضغط الزر، هينزل لك ملف اسمه <b>data.js</b> ترفعه على جيتهاب مكان القديم، وبعدها كلمة السر الجديدة هي اللي تشتغل.</p>' +
-      '<div class="field"><label>كلمة السر الجديدة (8 حروف أو أكثر)</label><input id="st-newpass" dir="ltr" value="" autocomplete="new-password"></div>' +
-      '<div class="field"><label>اكتبها تاني</label><input id="st-newpass2" dir="ltr" value="" autocomplete="new-password"></div>' +
-      '<div class="row-actions"><button class="btn btn-gold" id="st-encdl">نزّل ملف البيانات المشفّر</button></div>' +
-      '<p class="small muted">الملف ده فيه كل تعديلاتك اللي في المتصفح، ومفيش نسخة مفتوحة منه على الموقع.</p>' +
-      '<hr style="border:0;border-top:1px solid #eee;margin:1rem 0">' +
-      '<p class="small">الجهاز ده بيفضل مفتوح ١٥ دقيقة من وقت إدخال كلمة السر. لو عايز تقفله على الجهاز ده حالًا، اضغط الزر.</p>' +
-      '<div class="row-actions"><button class="btn btn-ghost" id="st-lockdevice" type="button">اقفل الموقع على الجهاز ده</button></div>' +
-      '</div>';
-  }
-
-  function bindLockDevice() {
-    var b = document.getElementById('st-lockdevice');
-    if (!b) return;
-    b.onclick = function () {
-      if (!confirm('هيطلب كلمة السر تاني على الجهاز ده. تكمل؟')) return;
-      if (window.S2K && window.S2K.lockDevice) window.S2K.lockDevice();
-    };
-  }
-
   function settingsPage(parts) {
     var db = S.DB;
     var s = db.settings;
@@ -474,7 +446,6 @@
       '<div class="field-row">' + f('العنوان بالعربي', 'st-addrAr', s.addressAr) + f('العنوان بالإنجليزي', 'st-addrEn', s.addressEn, 1) + '</div>' +
       '<div class="field-row">' + f('مواعيد العمل بالعربي', 'st-hoursAr', s.hoursAr) + f('مواعيد العمل بالإنجليزي', 'st-hoursEn', s.hoursEn, 1) + '</div>' +
       '</div>' +
-      lockPanel() +
       '<div class="panel"><h2>الدفع</h2>' +
       '<div class="field"><label>عنوان إنستاباي (لو فاضي، اختيار إنستاباي مش هيظهر للعميل)</label><input id="st-ip" dir="ltr" value="' + S.esc(s.instapay || '') + '"></div>' +
       '<div class="field"><label>اسم صاحب حساب إنستاباي</label><input id="st-ipname" value="' + S.esc(s.instapayName || '') + '"></div>' +
@@ -498,12 +469,6 @@
       s.hoursAr = g('st-hoursAr'); s.hoursEn = g('st-hoursEn');
       s.instapay = g('st-ip'); s.instapayName = g('st-ipname');
       s.devNameAr = g('st-devAr'); s.devNameEn = g('st-devEn'); s.devPhone = g('st-devPhone');
-      var gateNew = g('st-gate');
-      if (gateNew && S.gateHash) {
-        s.sitePassHash = S.gateHash(gateNew);
-        delete s.sitePass;
-        if (S.gateSetTarget) S.gateSetTarget(s.sitePassHash);
-      }
       var logo = document.getElementById('st-logo');
       var cover = document.getElementById('st-cover');
       var jobs = [];
@@ -519,7 +484,6 @@
       });
     };
 
-    bindLockDevice();
 
     var dl = document.getElementById('st-encdl');
     if (dl) dl.onclick = function () {
