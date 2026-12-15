@@ -1978,15 +1978,6 @@
   function render() {
     if (window.S2K_ENC && devExpired()) { relockNow(); return; }
     var parts = parseHash();
-    var glang = parts[0] === 'en' ? 'en' : 'ar';
-    if (!gateOpen()) {
-      document.documentElement.lang = glang;
-      document.documentElement.dir = glang === 'en' ? 'ltr' : 'rtl';
-      document.title = t(glang, 'lock_title');
-      mount(lockScreen(glang));
-      bindLock(glang);
-      return;
-    }
     if (parts[0] === 'admin') {
       if (window.S2KAdmin) window.S2KAdmin.render(parts, mount, DB, saveDb, t, esc, money, go, readImage);
       return;
